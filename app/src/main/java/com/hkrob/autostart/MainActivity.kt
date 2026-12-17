@@ -68,6 +68,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.hkrob.autostart.update.UpdateWorker.schedule(this)
         setContent {
             val dark = isSystemInDarkTheme()
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
@@ -165,6 +166,8 @@ private fun SettingsScreen(resumeCount: Int) {
             }
 
             PermissionsCard(resumeCount)
+
+            com.hkrob.autostart.update.UpdatesCard(resumeCount)
 
             val last = config.lastEvent
             if (last.isNotEmpty()) {

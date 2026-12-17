@@ -61,3 +61,20 @@ On older kernels, `adb install` may fail with `splice failed: EINVAL`. If it doe
 ## Compatibility
 
 minSdk 26 (Android 8), targetSdk 34. Tested on a Galaxy Tab S 10.5 (SM-T800) running LineageOS 21 (Android 14).
+
+## Releases and updates
+
+Signed APKs are published on [GitHub Releases](../../releases/latest);
+[`AutoStart.apk`](../../releases/latest/download/AutoStart.apk) is always the newest. Installed copies update
+themselves: twice a day AutoStart checks the latest release, downloads the APK, checks GitHub's SHA-256 and the
+signing key, and installs it in the background (Android 12+ skips the confirm dialog after the first update). The
+Updates card in the app switches this off or checks by hand.
+
+To release: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a `## <version>` section to
+`changelog/CHANGELOG.md`, and push to `main`. The **Release** workflow builds, signs, checks the signature against
+`EXPECTED_SIGNER` and publishes. It can also be run by hand from the Actions tab.
+
+Signing uses four repository secrets: `KEYSTORE_BASE64` (the keystore, base64), `KEYSTORE_PASSWORD`, `KEY_ALIAS`
+and `KEY_PASSWORD`. Locally, a gitignored `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`) does the same; without one, release builds use the debug key. Back the keystore up somewhere safe:
+if it's lost, installed copies can't be updated, only uninstalled and reinstalled.

@@ -9,5 +9,6 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val fromBoot = intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
         Config.syncService(context, fromBoot = fromBoot)
+        com.hkrob.autostart.update.UpdateWorker.schedule(context)
     }
 }
