@@ -24,7 +24,7 @@ concurrency:
 env:
   # SHA-256 of the signing certificate. A build signed by anything else would be refused by devices that
   # already have AutoStart installed, so the job stops instead of publishing it.
-  EXPECTED_SIGNER: REPLACE_ME_AFTER_KEYSTORE_SETUP
+  EXPECTED_SIGNER: 21a34208a62a0f1c2fa1fd343be49a3bb4ef550aa62dbc52d9b621957f0aa5d0
 
 jobs:
   plan:
