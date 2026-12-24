@@ -166,7 +166,13 @@ private fun SettingsScreen(resumeCount: Int) {
                 }
             }
 
-            if (ReolinkLogs.supported && config.targetPackage == ReolinkLogs.PACKAGE) ReolinkLogsCard(config)
+            if (ReolinkLogs.supported && config.targetPackage == ReolinkLogs.PACKAGE) {
+                // Passed as a value: Compose skips the card if only the contents of config changed.
+                ReolinkLogsCard(config.clearReolinkLogs && ReolinkLogs.hasPermission(context)) {
+                    config.clearReolinkLogs = it
+                    ReolinkLogWorker.sync(context)
+                }
+            }
 
             PermissionsCard(resumeCount)
 
@@ -196,26 +202,22 @@ private fun SettingsScreen(resumeCount: Int) {
 }
 
 @Composable
-private fun ReolinkLogsCard(config: Config) {
+private fun ReolinkLogsCard(on: Boolean, onChange: (Boolean) -> Unit) {
     val context = LocalContext.current
-    fun set(on: Boolean) {
-        config.clearReolinkLogs = on
-        ReolinkLogWorker.sync(context)
-    }
     val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) set(true)
+        if (granted) onChange(true)
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             ToggleRow(
                 "Clear old Reolink logs",
                 "Once a day, deletes Reolink's diagnostic logs older than ${ReolinkLogs.KEEP_DAYS} days so they don't fill the storage. Recordings and settings are left alone. Needs storage permission.",
-                config.clearReolinkLogs && ReolinkLogs.hasPermission(context)
-            ) { on ->
-                if (on && !ReolinkLogs.hasPermission(context)) {
+                on
+            ) { turnOn ->
+                if (turnOn && !ReolinkLogs.hasPermission(context)) {
                     storageLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 } else {
-                    set(on)
+                    onChange(turnOn)
                 }
             }
         }
