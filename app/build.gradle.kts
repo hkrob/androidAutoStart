@@ -21,8 +21,8 @@ android {
         minSdk = 26
         // Kept at 34: Android 15+ tightens background activity starts further.
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.2.1"
     }
 
     signingConfigs {
