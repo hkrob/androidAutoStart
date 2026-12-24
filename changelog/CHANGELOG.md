@@ -3,6 +3,9 @@
 Newest first. Each "## version" section becomes that version's GitHub release notes, which the app shows when it
 offers the update, so write it for people, not for developers.
 
+## 1.2.1
+- Fixed: the Clear old Reolink logs switch didn't change when tapped, so it could show the wrong setting until AutoStart was reopened.
+
 ## 1.2.0
 - New switch: Clear old Reolink logs. Left open all day, Reolink writes about 100 MB of diagnostic logs a day and never deletes them, which eventually fills the tablet. AutoStart can now delete the ones older than 7 days, once a day. Recordings and settings aren't touched.
 - The switch is off until you turn it on, and appears when Reolink is the chosen app. It needs storage permission and works on Android 8 to 10; later versions of Android don't let one app clear another's files.
