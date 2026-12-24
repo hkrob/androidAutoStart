@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         com.hkrob.autostart.update.UpdateWorker.schedule(this)
+        ReolinkLogWorker.sync(this)
         setContent {
             val dark = isSystemInDarkTheme()
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
@@ -165,6 +166,8 @@ private fun SettingsScreen(resumeCount: Int) {
                 }
             }
 
+            if (ReolinkLogs.supported && config.targetPackage == ReolinkLogs.PACKAGE) ReolinkLogsCard(config)
+
             PermissionsCard(resumeCount)
 
             com.hkrob.autostart.update.UpdatesCard(resumeCount)
@@ -189,6 +192,33 @@ private fun SettingsScreen(resumeCount: Int) {
                 changed()
             }
         )
+    }
+}
+
+@Composable
+private fun ReolinkLogsCard(config: Config) {
+    val context = LocalContext.current
+    fun set(on: Boolean) {
+        config.clearReolinkLogs = on
+        ReolinkLogWorker.sync(context)
+    }
+    val storageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) set(true)
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            ToggleRow(
+                "Clear old Reolink logs",
+                "Once a day, deletes Reolink's diagnostic logs older than ${ReolinkLogs.KEEP_DAYS} days so they don't fill the storage. Recordings and settings are left alone. Needs storage permission.",
+                config.clearReolinkLogs && ReolinkLogs.hasPermission(context)
+            ) { on ->
+                if (on && !ReolinkLogs.hasPermission(context)) {
+                    storageLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                } else {
+                    set(on)
+                }
+            }
+        }
     }
 }
 
