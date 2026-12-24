@@ -32,6 +32,11 @@ class Config(context: Context) {
         get() = prefs.getInt(KEY_BOOT_DELAY, 10)
         set(value) = prefs.edit().putInt(KEY_BOOT_DELAY, value.coerceIn(0, 300)).apply()
 
+    /** Deletes Reolink's old diagnostic logs once a day. Off until asked for, because it deletes files. */
+    var clearReolinkLogs: Boolean
+        get() = prefs.getBoolean(KEY_REOLINK_LOGS, false)
+        set(value) = prefs.edit().putBoolean(KEY_REOLINK_LOGS, value).apply()
+
     var lastEvent: String
         get() = prefs.getString(KEY_LAST_EVENT, "") ?: ""
         set(value) = prefs.edit().putString(KEY_LAST_EVENT, value).apply()
@@ -52,6 +57,7 @@ class Config(context: Context) {
         private const val KEY_RELAUNCH = "relaunch"
         private const val KEY_GRACE = "grace_s"
         private const val KEY_BOOT_DELAY = "boot_delay_s"
+        private const val KEY_REOLINK_LOGS = "clear_reolink_logs"
         const val KEY_LAST_EVENT = "last_event"
 
         /** Starts or stops the watchdog to match the current settings. */
