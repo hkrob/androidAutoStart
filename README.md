@@ -29,6 +29,7 @@ The app in front is found with `UsageStatsManager` (`ACTIVITY_RESUMED` events), 
 | Unrestricted battery | Stops Doze from pausing the watchdog |
 | Notifications (Android 13+) | The watchdog's ongoing status notification |
 | Run at startup | Receive `BOOT_COMPLETED` |
+| Storage (Android 8 to 10, optional) | Clear old Reolink logs |
 
 You can grant each one from the app. Over ADB:
 
@@ -41,6 +42,13 @@ adb shell dumpsys deviceidle whitelist +$P
 ```
 
 Open the app once after installing it. Android doesn't deliver the boot broadcast to an app that has never been opened.
+
+## Clearing Reolink logs
+
+Left open all day, Reolink writes about 100 MB of diagnostic logs a day and never deletes them. With Reolink as the
+chosen app, turn on **Clear old Reolink logs** and AutoStart deletes the day folders older than 7 days from
+`Android/data/com.mcu.reolink/files/log`, once a day. It's off by default, and only available on Android 8 to 10:
+later versions don't let one app into another's folder.
 
 ## Turning it off
 
